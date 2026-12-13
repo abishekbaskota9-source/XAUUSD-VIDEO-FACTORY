@@ -22,13 +22,10 @@ def centered(draw, xy, text, fnt, fill):
     draw.text(xy, text, font=fnt, fill=fill, anchor="mm")
 
 def render_frame(t, title, capital, risk):
-    im = Image.new("RGB", (W, H), (7, 12, 25))
-    px = im.load()
-    # Subtle vertical navy gradient.
-    for y in range(H):
-        c = int(7 + 10 * y / H)
-        for x in range(W):
-            px[x, y] = (5, c, min(40, c + 16))
+    # Build a vertical gradient as a 1-pixel strip, then scale it efficiently.
+    strip = Image.new("RGB", (1, H))
+    strip.putdata([(5, int(7 + 10 * y / H), min(40, int(23 + 10 * y / H))) for y in range(H)])
+    im = strip.resize((W, H))
     d = ImageDraw.Draw(im, "RGBA")
 
     # Background grid.
